@@ -12,9 +12,9 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mut:#6b7380;--ac:#0f766e;--acx:#fff;--bd:#e2e5ea;--red:#c62828;--amb:#b45309;--grn:#15803d;--b1:#fff0f7;--b2:#fff7ee;--b3:#eafaf0;--patop:.26;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--card:#1e2329;--tx:#eceff3;--mut:#98a2b0;--ac:#2dd4bf;--acx:#06201d;--bd:#2f363f;--red:#ef6b6b;--amb:#f0a64a;--grn:#4ade80;--b1:#2b1026;--b2:#1c1430;--b3:#0d251c;--patop:.20;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#14171b;--card:#1e2329;--tx:#eceff3;--mut:#98a2b0;--ac:#2dd4bf;--acx:#06201d;--bd:#2f363f;--red:#ef6b6b;--amb:#f0a64a;--grn:#4ade80;--b1:#2b1026;--b2:#1c1430;--b3:#0d251c;--patop:.20;color-scheme:dark}
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mut:#6b7380;--ac:#0f766e;--acx:#fff;--bd:#e2e5ea;--red:#d70015;--amb:#b45309;--grn:#15803d;--b1:#fff0f7;--b2:#fff7ee;--b3:#eafaf0;--patop:.26;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--card:#1e2329;--tx:#eceff3;--mut:#98a2b0;--ac:#2dd4bf;--acx:#06201d;--bd:#2f363f;--red:#ff3d4d;--amb:#f0a64a;--grn:#4ade80;--b1:#2b1026;--b2:#1c1430;--b3:#0d251c;--patop:.20;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171b;--card:#1e2329;--tx:#eceff3;--mut:#98a2b0;--ac:#2dd4bf;--acx:#06201d;--bd:#2f363f;--red:#ff3d4d;--amb:#f0a64a;--grn:#4ade80;--b1:#2b1026;--b2:#1c1430;--b3:#0d251c;--patop:.20;color-scheme:dark}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
 #app{max-width:640px;margin:0 auto;padding:14px}
@@ -63,6 +63,7 @@ html{-webkit-text-size-adjust:100%}button{cursor:pointer;-webkit-tap-highlight-c
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .pvbox{background:var(--card);border:1px solid var(--bd);border-top:4px solid var(--ac);border-radius:14px;padding:10px 10px 2px;margin:0 0 12px;min-width:0}.pvbox .card{background:var(--bg);margin-bottom:8px}.pvh{padding:2px 2px 10px}.pve{padding:2px 2px 12px}.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (min-width:700px){#app.wide{max-width:1100px}.pvwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start;margin-bottom:12px}.pvwrap .pvbox{margin:0}}
+.duebtn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--amb);border-left-width:5px;border-radius:12px;padding:12px;margin-bottom:12px;font-weight:400}.duebtn.od{border-color:var(--red)}.duebtn.none{border-color:var(--bd)}.duecnt{flex:none;min-width:30px;height:30px;padding:0 8px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;background:var(--amb);color:var(--card)}.duebtn.od .duecnt{background:var(--red)}.duebtn.none .duecnt{background:var(--bd);color:var(--mut)}.duetg{flex:none;display:inline-flex;align-items:center;gap:8px;color:var(--ac);font-weight:600}.chev{display:inline-block;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}.duebtn[aria-expanded="true"] .chev{transform:translateY(2px) rotate(-135deg)}
 #rcpt{display:none}
 #rcpt.show{display:block;position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:9;padding:14px}
 .paper{background:#fff;color:#000;width:105mm;max-width:100%;min-height:148mm;margin:10px auto;padding:7mm 6mm;font:12px/1.25 "Courier New",monospace}
@@ -295,13 +296,17 @@ function invRow(i){
   var p=paidAmt(i),f=feeCount(i);
   return '<div class="card" onclick="openInv(\''+i.id+'\')"><div class="row"><div><div class="b">#'+esc(i.no)+' · '+esc(inm(i))+'</div><div class="mut">'+(i.cash?'Cash · '+fdate(i.date):'Due '+fdate(i.due))+'</div>'+(!i.cash&&p>0&&!i.paid?'<div class="mut">Paid '+money(p)+'</div>':'')+(!i.cash&&f?'<div class="red mut">+'+feeMoney(lateFee(i))+' late fee</div>':'')+'</div><div style="text-align:right"><div class="b">'+money(i.paid?amountDue(i):balance(i))+'</div>'+dueTag(i)+'</div></div></div>';
 }
+var dueHide=(function(){try{return localStorage.getItem('invoiceKeeper.hideDue')==='1'}catch(e){return false}})();
+function toggleDue(){dueHide=!dueHide;try{localStorage.setItem('invoiceKeeper.hideDue',dueHide?'1':'0')}catch(e){}render()}
 function vHome(){
   var l=dueList(),unpaid=DB.invoices.filter(function(i){return !i.paid}),owed=unpaid.reduce(function(a,i){return a+balance(i)},0);
   var tk=ymd(new Date()),td=DB.invoices.filter(function(i){return i.date===tk&&isSale(i)}),tc=td.filter(function(i){return i.cash}),tl=td.filter(function(i){return !i.cash});
   var ts=function(a){return a.reduce(function(x,i){return x+amountDue(i)},0)};
   var h='<div class="row"><h1>'+esc(DB.settings.biz)+'</h1><button class="s sm" onclick="cycleTheme()" aria-label="Change theme">'+themeIcon()+'</button></div>'+(bkNeedFix?'<div class="banner" style="cursor:pointer" onclick="fixBackup()"><div class="b">Backup needs your attention</div><div class="mut">Tap to allow it again.</div></div>':(!bkOn()?'<div class="banner" style="cursor:pointer" onclick="enableAutoBackup()"><div class="b">Automatic backup is off</div><div class="mut">Tap once to set it up — then you never have to think about it.</div></div>':''))+'<button style="width:100%;margin-bottom:12px" onclick="editInv()">+ New sale</button><div class="card"><div class="mut">Daily sale · '+new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})+'</div><div class="b" style="font-size:26px;margin:2px 0">'+money(ts(td))+'</div><div class="mut">'+td.length+' sale'+(td.length===1?'':'s')+' today · Cash '+money(ts(tc))+' · Paid later '+money(ts(tl))+'</div></div>';
-  if(l.length)h+='<div class="banner"><div class="b">'+l.length+' invoice'+(l.length>1?'s':'')+' due within '+rd()+' days or overdue</div></div>'+l.map(invRow).join('');
-  else h+='<div class="card mut">Nothing due soon.</div>';
+  var odn=l.filter(function(i){return daysTo(i.due)<0}).length,soon=l.length-odn;
+  var dsub=l.length?[odn?odn+' overdue':'',soon?soon+' due within '+rd()+' day'+(rd()===1?'':'s'):''].filter(Boolean).join(' · '):'Nothing due soon';
+  h+='<button class="duebtn'+(odn?' od':(l.length?'':' none'))+'" onclick="toggleDue()" aria-expanded="'+(!dueHide)+'"><span class="duecnt">'+l.length+'</span><span style="flex:1;min-width:0"><span class="b" style="display:block;letter-spacing:.5px">DUE INVOICE</span><span class="mut">'+dsub+'</span></span><span class="duetg">'+(dueHide?'Show':'Hide')+'<i class="chev"></i></span></button>';
+  if(!dueHide&&l.length)h+='<div id="dueList">'+l.map(invRow).join('')+'</div>';
   h+='<div class="g2"><div class="card"><div class="mut">Unpaid total</div><div class="b" style="font-size:20px">'+money(owed)+'</div></div><div class="card"><div class="mut">Dealers</div><div class="b" style="font-size:20px">'+DB.customers.length+'</div></div></div>';
   return h;
 }
@@ -328,7 +333,7 @@ function vInv(){
 function pdfSan(t){return String(t==null?'':t).replace(/\u20b1/g,'PHP ').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/[\u00a0\u2007\u2009\u202f]/g,' ').replace(/[\r\n\t]+/g,' ').replace(/[^\x20-\xff]/g,'?')}
 function pdfEsc(t){return t.replace(/[\\()]/g,'\\$&').replace(/[^\x20-\x7e]/g,function(c){return '\\'+('00'+c.charCodeAt(0).toString(8)).slice(-3)})}
 function buildReceiptsPdf(){
-  var PW=595,PH=842,M=40,S=DB.settings,pages=[],pg,y,now=new Date(),RED='0.78 0.16 0.16',GRAY='0.45 0.45 0.45',cur=null;
+  var PW=595,PH=842,M=40,S=DB.settings,pages=[],pg,y,now=new Date(),RED='0.84 0 0.08',GRAY='0.45 0.45 0.45',cur=null;
   function tw(str,sz){var w=0;for(var k=0;k<str.length;k++){var c=str.charAt(k);w+=(c>='0'&&c<='9')?.556:(c==='.'||c===','||c===' '||c==="'"||c==='|'||c==='i'||c==='l'||c==='I'||c==='t'||c==='f')?.278:/[A-Z]/.test(c)?.667:/[mw]/.test(c)?.8:.55}return w*sz}
   function T(x,sz,b,str,o){o=o||{};str=pdfSan(str);if(o.r)x=x-tw(str,sz);pg.push((o.c?o.c+' rg ':'')+'BT /F'+(b?2:1)+' '+sz+' Tf '+x.toFixed(1)+' '+y.toFixed(1)+' Td ('+pdfEsc(str)+') Tj ET'+(o.c?' 0 g':''))}
   function R(){pg.push('0.6 G 0.5 w '+M+' '+y.toFixed(1)+' m '+(PW-M)+' '+y.toFixed(1)+' l S 0 G')}
@@ -569,7 +574,7 @@ function editInv(id){
   cur=ex?JSON.parse(JSON.stringify(ex)):{id:'',no:String(DB.seq).padStart(4,'0'),cid:'',name:'',cash:false,date:ymd(new Date()),due:ymd(due),items:[{d:'',qty:1,price:''}],notes:'',paid:false};if(ex&&!cur.name)cur.name=nmo(ex);
   drawInv();
 }
-function setCash(v){syncTop();cur.cash=v;if(v){cur.paid=true;cur.due=cur.date}else{cur.paid=false;if(!cur.due||cur.due<=cur.date){var d=pd(cur.date);d.setDate(d.getDate()+14);cur.due=ymd(d)}}drawInv()}
+function setCash(v){syncTop();cur.cash=v;if(v){cur.paid=true;cur.due=cur.date}else{cur.paid=false;if(!cur.due||cur.due<=cur.date){var d=pd(cur.date||ymd(new Date()));d.setDate(d.getDate()+14);cur.due=ymd(d)}}drawInv()}
 function nameField(){
   if(cur.cash)return '<label>Customer name (optional)</label><input id="i_nm" list="dl" autocomplete="off" placeholder="Type a name, or pick a saved dealer" value="'+esc(cur.name||'')+'"><datalist id="dl">'+dsorted().map(function(c){return '<option value="'+esc(c.name)+'">'}).join('')+'</datalist>';
   if(!DB.customers.length)return '<div class="card" style="border-color:var(--amb)"><div class="b">Pay later is for dealers only</div><div class="mut" style="margin:4px 0 10px">Add a dealer first, or switch Cash payment on.</div><button class="s sm" onclick="closeSheet();tab=\'cus\';render();editCus()">+ Add a dealer</button></div>';
@@ -578,20 +583,35 @@ function nameField(){
 }
 function drawInv(){
   var s=document.querySelector('.sheet');if(s)s.remove();
-  var h='<h1>'+(cur.id?'Edit':'New')+' sale</h1><label class="row" style="background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px"><span class="b">Cash payment<br><span class="mut" style="font-weight:400">'+(cur.cash?'Paid now · no due date':'Pay later · set a due date')+'</span></span><input type="checkbox" id="i_cash" style="width:26px;height:26px;margin:0"'+(cur.cash?' checked':'')+' onchange="setCash(this.checked)"></label>'+nameField()+'<div class="g2"><div'+(cur.cash?'':' style="grid-column:1/-1"')+'><label>Invoice no.</label><input id="i_no" value="'+esc(cur.no)+'"></div><div><label>Date</label><input id="i_d" type="hidden" value="'+esc(cur.date)+'"><input readonly tabindex="-1" aria-label="Sale date" value="'+esc(cur.date?(cur.date===ymd(new Date())?'Today, ':'')+fdate(cur.date):'')+'"></div>'+(cur.cash?'':'<div><label>Due date</label><input id="i_due" type="date" min="'+esc(cur.date)+'" value="'+esc(cur.due)+'"></div>')+'</div><h2>Items</h2>';
+  var h='<h1>'+(cur.id?'Edit':'New')+' sale</h1><label class="row" style="background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px"><span class="b">Cash payment<br><span class="mut" style="font-weight:400">'+(cur.cash?'Paid now · no due date':'Pay later · set a due date')+'</span></span><input type="checkbox" id="i_cash" style="width:26px;height:26px;margin:0"'+(cur.cash?' checked':'')+' onchange="setCash(this.checked)"></label>'+nameField()+'<div class="g2"><div'+(cur.cash?'':' style="grid-column:1/-1"')+'><label>Invoice no.</label><input id="i_no" value="'+esc(cur.no)+'"></div><div><label>Date</label><input id="i_d" type="date" value="'+esc(cur.date)+'" onchange="dateCh(this)"></div>'+(cur.cash?'':'<div><label>Due date</label><input id="i_due" type="date" min="'+esc(cur.date)+'" value="'+esc(cur.due)+'"></div>')+'</div>'+dateNote()+'<h2>Items</h2>';
   cur.items.forEach(function(x,k){h+='<div class="card"><label>Item description</label><input placeholder="e.g. Rice 25kg" value="'+esc(x.d)+'" oninput="cur.items['+k+'].d=this.value"><div class="g2"><div><label>Quantity</label><input type="number" inputmode="decimal" min="0" value="'+esc(x.qty)+'" oninput="itemCh('+k+',\'qty\',this.value)"></div><div><label>Original price</label><input type="number" inputmode="decimal" min="0" placeholder="0.00" value="'+esc(x.price)+'" oninput="itemCh('+k+',\'price\',this.value)"></div><div><label>Discount %</label><input type="number" inputmode="decimal" min="0" max="100" placeholder="0" value="'+(x.disc||'')+'" oninput="itemCh('+k+',\'disc\',this.value)"></div><div><label>Discounted price</label><input id="dp'+k+'" readonly tabindex="-1" value="'+dshow(x)+'"></div></div><div class="row"><span class="mut">Line total: <b id="lt'+k+'">'+money(lineT(x))+'</b></span><button class="d sm" onclick="cur.items.splice('+k+',1);syncTop();drawInv()">Remove</button></div></div>'});
   h+='<button class="s sm" onclick="syncTop();cur.items.push({d:\'\',qty:1,price:\'\'});drawInv()">+ Add item</button><div class="row" style="margin:12px 0"><span class="b">Total</span><span class="b" id="tot" style="font-size:20px">'+money(total(cur))+'</span></div><label>Notes</label><textarea id="i_n" rows="2">'+esc(cur.notes)+'</textarea><div class="row" style="margin-top:12px"><button class="s" onclick="closeSheet()">Cancel</button>'+(cur.id?'<button class="d" onclick="delInv()">Delete</button>':'')+'<button onclick="saveInv()">Save</button></div>';
   sheet(h);
 }
+function plusDays(s,n){var d=pd(s);d.setDate(d.getDate()+n);return ymd(d)}
+function dateNote(){
+  var t=ymd(new Date()),d=cur&&cur.date;
+  if(!d||d===t||!/^\d{4}-\d{2}-\d{2}$/.test(d))return '<div id="i_dnote"></div>';
+  return '<div id="i_dnote" class="card row" style="border-color:var(--amb);padding:10px 12px;margin:-2px 0 12px"><span style="font-size:14px"><b class="amb">'+(d<t?'Earlier date':'Future date')+'</b><br>This sale will be saved on '+esc(pd(d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'}))+', not today.</span><button class="s sm" style="flex:none" onclick="useToday()">Use today</button></div>';
+}
+function dateCh(el){
+  var v=el.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return;
+  cur.date=v;
+  if(cur.cash)cur.due=v;
+  else{var e=$('#i_due');if(e){e.min=v;if(!e.value||e.value<v){e.value=plusDays(v,14);toast('Due date moved to '+fdate(e.value)+'.')}cur.due=e.value}}
+  var n=$('#i_dnote');if(n)n.outerHTML=dateNote();
+}
+function useToday(){var e=$('#i_d');if(!e)return;e.value=ymd(new Date());dateCh(e)}
 function itemCh(k,f,v){var x=cur.items[k];x[f]=v;var d=document.getElementById('dp'+k);if(d)d.value=dshow(x);var l=document.getElementById('lt'+k);if(l)l.textContent=money(lineT(x));tot()}
 function tot(){$('#tot').textContent=money(total(cur))}
 function syncTop(){if(!$('#i_no'))return;cur.no=$('#i_no').value;cur.name=$('#i_nm')?$('#i_nm').value.trim():'';cur.date=$('#i_d').value;cur.due=cur.cash?cur.date:($('#i_due')?$('#i_due').value:cur.due);cur.notes=$('#i_n').value;cur.paid=cur.cash?true:($('#i_p')?$('#i_p').checked:cur.paid)}
 function saveInv(){
   syncTop();
-  if(!cur.id){cur.date=ymd(new Date());if(cur.cash)cur.due=cur.date}
-  if(!cur.date||!cur.due){toast('Set the due date');return}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(cur.date||'')){toast('Choose the sale date');return}
+  if(cur.cash)cur.due=cur.date;
+  if(!cur.due){toast('Set the due date');return}
   var ex0=DB.invoices.find(function(x){return x.id===cur.id});
-  if(!cur.cash&&cur.due<cur.date&&(!ex0||ex0.due!==cur.due)){toast('The due date cannot be before the sale date.');return}
+  if(!cur.cash&&cur.due<cur.date&&(!ex0||ex0.due!==cur.due||ex0.date!==cur.date)){toast('The due date cannot be before the sale date.');return}
   if(!cur.cash&&!DB.customers.some(function(c){return c.name.toLowerCase()===cur.name.toLowerCase()})){toast('A sale with a due date must be for a saved dealer. Choose a dealer, or switch Cash payment on.');return}
   var nm=cur.name;if(nm){var f=DB.customers.find(function(c){return c.name.toLowerCase()===nm.toLowerCase()});cur.cid=f?f.id:'';cur.name=f?f.name:nm}else{cur.cid='';cur.name=''}
   cur.items=cur.items.filter(function(x){return x.d||+x.price});
@@ -599,7 +619,8 @@ function saveInv(){
   if(cur.items.some(function(x){return !(+x.qty>0)})){toast('Enter a quantity for every item');return}
   if(!cur.cash&&(cur.payments||[]).length){var due0=amountDue(cur),fee0=lateFee(cur),np=Math.round((due0-paidAmt(cur))*100)/100<=0.005;if(np&&!cur.paid)cur.fee=fee0;cur.paid=np}
   if(cur.id){DB.invoices=DB.invoices.map(function(x){return x.id===cur.id?cur:x})}else{cur.id=uid();DB.invoices.push(cur);DB.seq++}
-  save();var id=cur.id;closeSheet();notifyDue();openInv(id);
+  save();var id=cur.id,dt=cur.date,od=ex0?ex0.date:'',sv=isSale(cur);closeSheet();notifyDue();openInv(id);
+  if(dt!==ymd(new Date())&&dt!==od)toast('Saved for '+fdate(dt)+'. '+(sv?'Find it in Report on that day.':'Find it under Dealers.'));
 }
 function delInv(){ask('Delete this invoice?','Delete',function(){DB.invoices=DB.invoices.filter(function(x){return x.id!==cur.id});save();closeSheet()})}
 var DLP=null;
@@ -640,5 +661,6 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){if(
 registerSW();
 var dayKey=ymd(new Date());setInterval(function(){var k=ymd(new Date());if(k===dayKey)return;dayKey=k;if(tab!=='set'&&!document.querySelector('.sheet,.dlg')&&!$('#rcpt').classList.contains('show'))render()},60000);
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a61919f4ea001fa9',t:'MTc5NTg2NjA2NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a61919f4ea001fa9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63096724c568170',t:'MTc5NjExMjMzNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63096724c568170',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
 </html>
