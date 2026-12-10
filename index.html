@@ -64,6 +64,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .pvbox{background:var(--card);border:1px solid var(--bd);border-top:4px solid var(--ac);border-radius:14px;padding:10px 10px 2px;margin:0 0 12px;min-width:0}.pvbox .card{background:var(--bg);margin-bottom:8px}.pvh{padding:2px 2px 10px}.pve{padding:2px 2px 12px}.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (min-width:700px){#app.wide{max-width:1100px}.pvwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start;margin-bottom:12px}.pvwrap .pvbox{margin:0}}
 .duebtn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--amb);border-left-width:5px;border-radius:12px;padding:12px;margin-bottom:12px;font-weight:400}.duebtn.od{border-color:var(--red)}.duebtn.none{border-color:var(--bd)}.duecnt{flex:none;min-width:30px;height:30px;padding:0 8px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;background:var(--amb);color:var(--card)}.duebtn.od .duecnt{background:var(--red)}.duebtn.none .duecnt{background:var(--bd);color:var(--mut)}.duetg{flex:none;display:inline-flex;align-items:center;gap:8px;color:var(--ac);font-weight:600}.chev{display:inline-block;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}.duebtn[aria-expanded="true"] .chev{transform:translateY(2px) rotate(-135deg)}
+.rp3{display:grid;grid-template-columns:minmax(0,1fr);gap:0 10px}@media (min-width:700px){.rp3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #rcpt{display:none}
 #rcpt.show{display:block;position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:9;padding:14px}
 .paper{background:#fff;color:#000;width:105mm;max-width:100%;min-height:148mm;margin:10px auto;padding:7mm 6mm;font:12px/1.25 "Courier New",monospace}
@@ -290,7 +291,7 @@ function render(){
   document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===tab)});
   var h='';
   if(tab==='home')h=vHome();else if(tab==='inv')h=vInv();else if(tab==='cus')h=vCus();else if(tab==='sal')h=vSales();else h=vSet();
-  $('#app').classList.toggle('wide',tab==='inv');$('#app').innerHTML=h;
+  $('#app').classList.toggle('wide',tab==='inv'||tab==='sal');$('#app').innerHTML=h;
 }
 function invRow(i){
   var p=paidAmt(i),f=feeCount(i);
@@ -300,9 +301,9 @@ var dueHide=(function(){try{return localStorage.getItem('invoiceKeeper.hideDue')
 function toggleDue(){dueHide=!dueHide;try{localStorage.setItem('invoiceKeeper.hideDue',dueHide?'1':'0')}catch(e){}render()}
 function vHome(){
   var l=dueList(),unpaid=DB.invoices.filter(function(i){return !i.paid}),owed=unpaid.reduce(function(a,i){return a+balance(i)},0);
-  var tk=ymd(new Date()),td=DB.invoices.filter(function(i){return i.date===tk&&isSale(i)}),tc=td.filter(function(i){return i.cash}),tl=td.filter(function(i){return !i.cash});
+  var tk=ymd(new Date()),td=DB.invoices.filter(function(i){return isSale(i)&&saleDay(i)===tk}),tc=td.filter(function(i){return i.cash}),tl=td.filter(function(i){return !i.cash});
   var ts=function(a){return a.reduce(function(x,i){return x+amountDue(i)},0)};
-  var h='<div class="row"><h1>'+esc(DB.settings.biz)+'</h1><button class="s sm" onclick="cycleTheme()" aria-label="Change theme">'+themeIcon()+'</button></div>'+(bkNeedFix?'<div class="banner" style="cursor:pointer" onclick="fixBackup()"><div class="b">Backup needs your attention</div><div class="mut">Tap to allow it again.</div></div>':(!bkOn()?'<div class="banner" style="cursor:pointer" onclick="enableAutoBackup()"><div class="b">Automatic backup is off</div><div class="mut">Tap once to set it up — then you never have to think about it.</div></div>':''))+'<button style="width:100%;margin-bottom:12px" onclick="editInv()">+ New sale</button><div class="card"><div class="mut">Daily sale · '+new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})+'</div><div class="b" style="font-size:26px;margin:2px 0">'+money(ts(td))+'</div><div class="mut">'+td.length+' sale'+(td.length===1?'':'s')+' today · Cash '+money(ts(tc))+' · Paid later '+money(ts(tl))+'</div></div>';
+  var h='<div class="row"><h1>'+esc(DB.settings.biz)+'</h1><button class="s sm" onclick="cycleTheme()" aria-label="Change theme">'+themeIcon()+'</button></div>'+(bkNeedFix?'<div class="banner" style="cursor:pointer" onclick="fixBackup()"><div class="b">Backup needs your attention</div><div class="mut">Tap to allow it again.</div></div>':(!bkOn()?'<div class="banner" style="cursor:pointer" onclick="enableAutoBackup()"><div class="b">Automatic backup is off</div><div class="mut">Tap once to set it up — then you never have to think about it.</div></div>':''))+'<button style="width:100%;margin-bottom:12px" onclick="editInv()">+ New sale</button><div class="card"><div class="mut">Daily sale · '+new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})+'</div><div class="b" style="font-size:26px;margin:2px 0">'+money(ts(td))+'</div><div class="mut">'+td.length+' sale'+(td.length===1?'':'s')+' today · Cash '+money(ts(tc))+' · Due payment '+money(ts(tl))+'</div></div>';
   var odn=l.filter(function(i){return daysTo(i.due)<0}).length,soon=l.length-odn;
   var dsub=l.length?[odn?odn+' overdue':'',soon?soon+' due within '+rd()+' day'+(rd()===1?'':'s'):''].filter(Boolean).join(' · '):'Nothing due soon';
   h+='<button class="duebtn'+(odn?' od':(l.length?'':' none'))+'" onclick="toggleDue()" aria-expanded="'+(!dueHide)+'"><span class="duecnt">'+l.length+'</span><span style="flex:1;min-width:0"><span class="b" style="display:block;letter-spacing:.5px">DUE INVOICE</span><span class="mut">'+dsub+'</span></span><span class="duetg">'+(dueHide?'Show':'Hide')+'<i class="chev"></i></span></button>';
@@ -412,7 +413,7 @@ function letterBar(){
 var dmRows=[],dmYear=null;
 function deSheet(html){var o=document.querySelector('.sheet');if(o)o.remove();return sheet(html)}
 function dealerMonthly(y){
-  var years={};DB.invoices.forEach(function(i){var q=String(i.date||'').slice(0,4);if(/^\d{4}$/.test(q))years[q]=1});
+  var years={};DB.invoices.forEach(function(i){[i.date,saleDay(i)].forEach(function(z){var q=String(z||'').slice(0,4);if(/^\d{4}$/.test(q))years[q]=1})});
   var ys=Object.keys(years).sort().reverse();
   var back='<div class="row" style="margin-bottom:8px"><button class="s sm" onclick="closeSheet()">\u2190 Back</button></div>';
   if(!ys.length){deSheet(back+'<h1>Monthly sales</h1><div class="card mut">No sales yet.</div>');return}
@@ -420,12 +421,12 @@ function dealerMonthly(y){
   dmYear=y;
   var mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var rows=[];
-  dsorted().forEach(function(c){var l=dinv(c).filter(function(i){return isSale(i)&&String(i.date||'').slice(0,4)===y});rows.push({n:c.name,id:c.id,l:l})});
+  dsorted().forEach(function(c){var l=dinv(c).filter(function(i){return isSale(i)&&saleDay(i).slice(0,4)===y});rows.push({n:c.name,id:c.id,l:l})});
   var known={};DB.customers.forEach(function(c){known[c.id]=1});
-  var other=DB.invoices.filter(function(i){return isSale(i)&&(!i.cid||!known[i.cid])&&String(i.date||'').slice(0,4)===y});
+  var other=DB.invoices.filter(function(i){return isSale(i)&&(!i.cid||!known[i.cid])&&saleDay(i).slice(0,4)===y});
   if(other.length)rows.push({n:'Cash / walk-in',id:'',l:other});
   dmRows=rows;
-  var h=back+'<h1>Sales per dealer</h1><div class="mut" style="margin-bottom:8px">All dealers, every month of '+y+'. Tap an amount to see those sales.</div>'+
+  var h=back+'<h1>Sales per dealer</h1><div class="mut" style="margin-bottom:8px">All dealers, every month of '+y+'. Pay later invoices count in the month they were fully paid. Tap an amount to see those sales.</div>'+
     '<div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:8px">'+ys.map(function(q){return '<button class="sm'+(q===y?'':' s')+'" style="flex:none" onclick="dealerMonthly(\''+q+'\')">'+q+'</button>'}).join('')+'</div>'+
     '<div class="dm"><table class="dmt"><thead><tr><th>Dealer</th>'+mn.map(function(m){return '<th>'+m+'</th>'}).join('')+'<th>Total</th></tr></thead><tbody>';
   var ct=[0,0,0,0,0,0,0,0,0,0,0,0],grand=0;
@@ -433,7 +434,7 @@ function dealerMonthly(y){
     h+='<tr><td>'+esc(r.n)+'</td>';var rt=0;
     for(var k=0;k<12;k++){
       var ym=y+'-'+pad2(k+1),v=0;
-      r.l.forEach(function(i){if(String(i.date||'').slice(0,7)===ym)v+=amountDue(i)});
+      r.l.forEach(function(i){if(saleDay(i).slice(0,7)===ym)v+=amountDue(i)});
       ct[k]+=v;rt+=v;
       h+='<td'+(v?' onclick="dealerMonthCell('+ri+',\''+ym+'\')" title="'+esc(money(v))+'"':'')+'>'+(v?esc(short(v)):'-')+'</td>';
     }
@@ -446,7 +447,7 @@ function dealerMonthly(y){
 }
 function dealerMonthCell(ri,ym){
   var r=dmRows[ri];if(!r)return;
-  var l=r.l.filter(function(i){return String(i.date||'').slice(0,7)===ym}).sort(function(a,b){return a.date<b.date?1:-1});
+  var l=r.l.filter(function(i){return saleDay(i).slice(0,7)===ym}).sort(function(a,b){return saleDay(a)<saleDay(b)?1:-1});
   deSheet('<div class="row" style="margin-bottom:8px"><button class="s sm" onclick="dealerMonthly()">\u2190 All months</button></div><h1>'+esc(r.n)+'</h1><div class="mut" style="margin-bottom:10px">'+esc(ym)+' \u00b7 '+money(l.reduce(function(a,i){return a+amountDue(i)},0))+'</div>'+(l.length?l.map(invRow).join(''):'<div class="card mut">No sales.</div>'));
 }
 function vCus(){
@@ -461,30 +462,46 @@ function pad2(n){return String(n).padStart(2,'0')}
 function short(n){n=Math.round(n);if(n>=1e6)return (n/1e6).toFixed(1).replace(/\.0$/,'')+'M';if(n>=1e4)return Math.round(n/1e3)+'k';if(n>=1e3)return (n/1e3).toFixed(1).replace(/\.0$/,'')+'k';return String(n)}
 function calGo(d){calM+=d;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}calSel=null;render()}
 function calPick(k){calSel=(calSel===k?null:k);render()}
+function saleDay(i){
+  if(!i)return '';
+  if(i.cash)return i.date||'';
+  if(!i.paid)return '';
+  if(i.paidDate)return i.paidDate;
+  var p=(i.payments||[]).reduce(function(m,x){return x&&x.date&&x.date>m?x.date:m},'');
+  return p||i.date||'';
+}
+function paidRow(i){
+  var f=lateFee(i),n=(i.payments||[]).length;
+  return '<div class="card" onclick="openInv(\''+i.id+'\')"><div class="row"><div style="min-width:0;flex:1"><div class="b">#'+esc(i.no)+' · '+esc(inm(i))+'</div><div class="mut">Sold '+esc(fdate(i.date))+(n>1?' · paid in '+n+' parts':'')+'</div>'+(f?'<div class="mut red">Includes '+feeMoney(f)+' late fee</div>':'')+'</div><div style="text-align:right;flex:none"><div class="b">'+money(amountDue(i))+'</div><span class="tag grn">Paid</span></div></div></div>';
+}
 function vSales(){
-  var t=today();if(calY===null){calY=t.getFullYear();calM=t.getMonth()}
-  var inv=DB.invoices.filter(function(i){return isSale(i)});
+  var t=today(),tk=ymd(t);if(calY===null){calY=t.getFullYear();calM=t.getMonth()}
+  var okd=/^\d{4}-\d{2}-\d{2}$/;
+  var inv=DB.invoices.filter(function(i){return isSale(i)&&okd.test(saleDay(i))});
   var sum=function(a){return a.reduce(function(x,i){return x+amountDue(i)},0)};
-  var ago=function(n){return new Date(t.getFullYear(),t.getMonth(),t.getDate()-n)};
-  var tdy=inv.filter(function(i){return i.date===ymd(t)});
-  var wk=inv.filter(function(i){return pd(i.date)>=ago(6)});
-  var mo=inv.filter(function(i){var d=pd(i.date);return d.getFullYear()===t.getFullYear()&&d.getMonth()===t.getMonth()});
-  var card=function(l,a){return '<div class="card"><div class="mut">'+l+'</div><div class="b" style="font-size:18px">'+money(sum(a))+'</div><div class="mut">'+a.length+' invoice'+(a.length===1?'':'s')+'</div></div>'};
-  var h='<h1>Sales report</h1><div class="mut" style="margin:-6px 0 10px">Cash sales, fully paid invoices, and their overdue payments are counted.</div><div class="g2">'+card('Today',tdy)+card('Last 7 days',wk)+'</div>'+card('This month',mo);
+  var cs=function(a){return a.filter(function(i){return i.cash})},dp=function(a){return a.filter(function(i){return !i.cash})};
+  var wk0=ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()-6)),ym=tk.slice(0,7);
+  var tdy=inv.filter(function(i){return saleDay(i)===tk});
+  var wk=inv.filter(function(i){var s=saleDay(i);return s>=wk0&&s<=tk});
+  var mo=inv.filter(function(i){return saleDay(i).slice(0,7)===ym});
+  var split=function(a){return '<div class="sub"><span>CASH</span><b class="grn">'+money(sum(cs(a)))+'</b></div><div class="sub"><span>DUE PAYMENT</span><b class="amb">'+money(sum(dp(a)))+'</b></div>'};
+  var card=function(l,a){return '<div class="card"><div class="mut">'+l+'</div><div class="b" style="font-size:20px;margin:2px 0 4px">'+money(sum(a))+'</div>'+split(a)+'</div>'};
+  var h='<h1>Sales report</h1><div class="mut" style="margin:-6px 0 10px">CASH counts on the day of the sale. DUE PAYMENT counts on the day a dealer invoice is fully paid, including any late fee.</div><div class="rp3">'+card('Today',tdy)+card('Last 7 days',wk)+card('This month',mo)+'</div>';
   var first=new Date(calY,calM,1),dim=new Date(calY,calM+1,0).getDate(),by={};
-  inv.forEach(function(i){(by[i.date]=by[i.date]||[]).push(i)});
-  var mi=inv.filter(function(i){var d=pd(i.date);return d.getFullYear()===calY&&d.getMonth()===calM});
+  inv.forEach(function(i){var k=saleDay(i);(by[k]=by[k]||[]).push(i)});
+  var cym=calY+'-'+pad2(calM+1),mi=inv.filter(function(i){return saleDay(i).slice(0,7)===cym});
   h+='<div class="row" style="margin:16px 0 6px"><button class="s sm" onclick="calGo(-1)">‹</button><h2 style="margin:0;color:var(--tx)">'+first.toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</h2><button class="s sm" onclick="calGo(1)">›</button></div>';
-  h+='<div class="mut" style="margin-bottom:8px;text-align:center">This month: <b>'+money(sum(mi))+'</b> from '+mi.length+' invoice'+(mi.length===1?'':'s')+'</div><div class="cal">';
+  h+='<div class="mut" style="margin-bottom:8px;text-align:center">This month: <b>'+money(sum(mi))+'</b> · CASH <b class="grn">'+money(sum(cs(mi)))+'</b> · DUE PAYMENT <b class="amb">'+money(sum(dp(mi)))+'</b></div><div class="cal">';
   ['S','M','T','W','T','F','S'].forEach(function(x){h+='<div class="dow">'+x+'</div>'});
   for(var b=0;b<first.getDay();b++)h+='<div></div>';
-  for(var d=1;d<=dim;d++){var k=calY+'-'+pad2(calM+1)+'-'+pad2(d),a=by[k]||[];h+='<div class="day'+(a.length?' has':'')+(k===ymd(t)?' tod':'')+(k===calSel?' sel':'')+'" onclick="calPick(\''+k+'\')"><span>'+d+'</span>'+(a.length?'<b>'+short(sum(a))+'</b>':'')+'</div>'}
+  for(var d=1;d<=dim;d++){var k=cym+'-'+pad2(d),a=by[k]||[];h+='<div class="day'+(a.length?' has':'')+(k===tk?' tod':'')+(k===calSel?' sel':'')+'" onclick="calPick(\''+k+'\')"><span>'+d+'</span>'+(a.length?'<b>'+short(sum(a))+'</b>':'')+'</div>'}
   h+='</div>';
-  if(!calSel)return h+'<div class="mut" style="margin-top:10px;text-align:center">Tap a day to see its sales.</div>';
-  var sa=by[calSel]||[],sc=sa.filter(function(i){return i.cash}),sl=sa.filter(function(i){return !i.cash});
-  h+='<h2>'+pd(calSel).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric',year:'numeric'})+'</h2>';
-  if(!sa.length)return h+'<div class="card mut">No sales on this day.</div>';
-  return h+'<div class="card"><div class="row"><span class="b">Total '+money(sum(sa))+'</span><span class="mut">'+sa.length+' sale'+(sa.length===1?'':'s')+'</span></div><div class="sub"><span>Cash '+money(sum(sc))+'</span><span>Paid later '+money(sum(sl))+'</span></div></div>'+sa.map(invRow).join('');
+  if(!calSel)return h+'<div class="mut" style="margin-top:10px;text-align:center">Tap a day to see its CASH and DUE PAYMENT.</div>';
+  var sa=by[calSel]||[],sc=cs(sa),sd=dp(sa);
+  var cnt=function(n,w){return n+' '+w+(n===1?'':'s')};
+  var box=function(id,title,col,a,sub,none,row){return '<div class="pvbox" id="'+id+'" style="border-top-color:var(--'+col+')"><div class="pvh"><div class="b">'+title+'</div><div class="b '+col+'" style="font-size:22px">'+money(sum(a))+'</div><div class="mut">'+sub+'</div></div>'+(a.length?a.map(row).join(''):'<div class="mut pve">'+none+'</div>')+'</div>'};
+  h+='<div class="row" style="margin:16px 0 8px"><h2 style="margin:0">'+pd(calSel).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric',year:'numeric'})+'</h2><span class="b">Total '+money(sum(sa))+'</span></div>';
+  return h+'<div class="pvwrap">'+box('rpCash','CASH','grn',sc,cnt(sc.length,'cash sale'),'No cash sales on this day.',saleRow)+box('rpDue','DUE PAYMENT','amb',sd,cnt(sd.length,'invoice')+' fully paid','No due payments on this day.',paidRow)+'</div>';
 }
 function applyTheme(){var t=DB.settings.theme||'auto',r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t)}
 function setTheme(t){DB.settings.theme=t;save();applyTheme();render()}
@@ -661,6 +678,6 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){if(
 registerSW();
 var dayKey=ymd(new Date());setInterval(function(){var k=ymd(new Date());if(k===dayKey)return;dayKey=k;if(tab!=='set'&&!document.querySelector('.sheet,.dlg')&&!$('#rcpt').classList.contains('show'))render()},60000);
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63096724c568170',t:'MTc5NjExMjMzNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63096724c568170',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
